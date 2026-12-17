@@ -2,23 +2,28 @@
 
 ## 合并前
 
-在仓库的 Actions 页确认 Linux 测试、Intel Mac 和 Apple 芯片 Mac 作业通过。两台 Mac 都构建通用应用，核对架构、签名和真实读数，再对解压后的程序重复验证。每台构建机单独保留通用安装包与校验文件 14 天。下载名中的 macos-15-intel 或 macos-26 表示构建环境，两个包都包含 Intel 和 Apple 芯片版本。发布草稿在 macOS 15 Intel 环境生成。自动化自检不会覆盖窗口交互。
+在仓库的 Actions 页确认 Linux 测试、Intel Mac 和 Apple 芯片 Mac 作业通过。两台 Mac 都构建通用应用，核对架构、签名和真实读数，再对解压后的程序重复验证。每台构建机单独保留通用安装包与校验文件 14 天。附件名中的系统版本表示构建环境，两个包都包含 Intel 和 Apple 芯片版本。推送和拉取请求使用 macOS 26 测试 Apple 芯片，手动运行时使用 macOS 15。发布草稿在 macOS 15 Intel 环境生成。自动化自检不会覆盖窗口交互。
 
 维护者可在仓库设置中对 main 启用拉取请求和必需检查，启用私下安全报告。项目的 Dependabot 配置按月检查 GitHub Actions 依赖，更新后先核对来源和行为再合并。
 
 ## 制作版本
 
-1. 在 `Resources/Info.plist` 更新三个数字组成的版本和递增的构建号。保留应用标识以延续用户偏好。
-2. 更新变更记录、`docs/release-notes.md` 与兼容性说明。按贡献指南完成手工回归，记录实际验证过的系统。
-3. 在干净的 Mac 工作树执行 `make clean`、`make package`，检查 `dist/` 里的 ZIP 和对应的 SHA-256。
-4. 合并后，在已通过检查的提交上创建与版本一致的带注释标签。例如首版使用下面两条命令。
+补丁修复递增末位（如 v1.0.1），兼容的新功能递增中间位（如 v1.1.0），不兼容变更递增主版本号。平时把用户可见的改动记入 CHANGELOG.md 的「未发布」一节。
+
+1. 在 `Resources/Info.plist` 更新三段式版本号和递增的构建号。保留应用标识以延续用户偏好。
+2. 把本次变更归入带日期的版本标题，更新「未发布」的比较链接。同步更新 `docs/release-notes.md` 里的文件名、校验命令、版本链接和实测范围。
+3. 按贡献指南做手动回归，确认 main 上的检查通过。可在干净的 Mac 工作树执行 `make clean` 和 `make package` 预览安装包。
+4. 打开 [Build and test](https://github.com/Dotds/Yubai/actions/workflows/ci.yml)，点击 **Run workflow**，选择 **main** 并填写带 v 的新版本号，如 `v1.0.1`。留空只运行测试和构建。
+5. 三组测试通过且版本号匹配后，工作流会在该次运行的提交上创建标签，生成 **GitHub Release 草稿** 并上传 ZIP 和校验文件。到 [Releases](https://github.com/Dotds/Yubai/releases) 审阅。普通提交不会自动发布。
+
+如果偏好命令行，也可以在已通过检查的提交上推送带注释的标签。以下示例与网页入口二选一。
 
 ```sh
-git tag -a v1.0.0 -m "Yubai 1.0.0"
-git push origin v1.0.0
+git tag -a v1.0.1 -m "Yubai 1.0.1"
+git push origin v1.0.1
 ```
 
-标签触发的工作流会重新执行测试，核对标签与版本并创建 **GitHub Release 草稿**。仅草稿任务使用写入权限。若已存在同名发布，请先检查已有草稿或附件，避免重复发布。不要移动已公开的标签。
+只有草稿任务使用仓库写入权限。若任务中途失败，先检查是否已有同名草稿和附件。不要移动已公开的标签或覆盖已发布的文件。
 
 ## 发布前核对
 
