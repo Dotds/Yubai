@@ -1,0 +1,35 @@
+name: 故障报告
+description: 报告显示、统计、退出保护或性能问题
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: 请移除截图、日志和路径里的个人信息。安全或隐私问题请先阅读 SECURITY.md。
+  - type: input
+    id: version
+    attributes:
+      label: 余白版本与安装方式
+      placeholder: "1.0.0，本地编译"
+    validations:
+      required: true
+  - type: input
+    id: mac
+    attributes:
+      label: macOS 版本、芯片与内存
+      placeholder: "macOS 12.7，Intel，8 GB"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 如何复现
+      description: 请写明采样间隔、浮窗模式、操作顺序及是否外接显示器。
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 期望与实际结果
+      description: 若反馈性能，请说明面板是否可见、采样持续时间与使用的测量工具。
+    validations:
+      required: true

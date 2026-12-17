@@ -1,0 +1,18 @@
+name: 功能建议
+description: 描述希望在 Mac 上改善的具体体验
+title: "[建议] "
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: 哪个使用场景遇到了困难？
+      description: 请说说你现在如何操作，以及最费时或不方便的地方。
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: 期望的操作与结果
+      description: 如果涉及常驻任务、权限或额外资源，请说明可以接受的范围。
+    validations:
+      required: true

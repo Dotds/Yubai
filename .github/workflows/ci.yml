@@ -1,0 +1,79 @@
+name: Build and test
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  portable:
+    name: Portable tests and sanitizers
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - run: make test sanitize
+      - name: Check build scripts
+        run: |
+          for script in scripts/*.sh build.command; do
+            bash -n "$script"
+          done
+
+  mac:
+    name: macOS / ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - name: Build, check both slices and run the native sampler
+        run: make package
+      - name: Keep the universal archive and SHA-256 checksum
+        if: matrix.runner == 'macos-15'
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: Yubai-universal
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
+
+  draft:
+    name: Prepare a draft release
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [portable, mac]
+    runs-on: macos-15
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - name: Check tag, sign, and test the packaged app
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: make package
+      - name: Attach a verified ZIP to the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$RELEASE_TAG" --verify-tag --draft \
+            --title "余白 $RELEASE_TAG" --notes-file docs/release-notes.md \
+            dist/*.zip dist/*.sha256
