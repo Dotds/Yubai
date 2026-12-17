@@ -2,6 +2,8 @@
 
 # 余白 · Yubai
 
+[![构建与测试](https://github.com/Dotds/Yubai/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Dotds/Yubai/actions/workflows/ci.yml)
+
 一款为老款 Mac 设计的轻量内存监视器。把浮窗留在桌面，需要时再展开应用列表。
 
 [使用指南](docs/guide.md) · [开发与测试](CONTRIBUTING.md) · [版本记录](CHANGELOG.md) · [MIT 许可证](LICENSE)
@@ -21,7 +23,7 @@
 
 ## 获取应用
 
-在仓库的 **Releases** 区域选择带 `universal` 的 ZIP，解压后把「余白.app」拖到「应用程序」。如果还没有发布版本，可按下方步骤本地构建。安装包采用临时签名，未经 Apple 公证。仅打开你信任的文件，详见 [Apple 的应用安全说明](https://support.apple.com/zh-cn/102445)。
+在 [Releases](https://github.com/Dotds/Yubai/releases) 页面选择带 `universal` 的 ZIP，解压后把「余白.app」拖到「应用程序」。如果还没有发布版本，可按下方步骤本地构建。安装包采用临时签名，未经 Apple 公证。仅打开你信任的文件，详见 [Apple 的应用安全说明](https://support.apple.com/zh-cn/102445)。
 
 | 芯片 | 最低部署目标 |
 | --- | --- |
@@ -53,4 +55,4 @@ make run
 
 ---
 
-**English** · Yubai is a lightweight native memory monitor for macOS. It combines a draggable desktop widget, a menu bar indicator, pressure history and per-app memory estimates. It only requests a normal quit after confirmation. Build with Apple Command Line Tools and `make run`. The portable tests also run on Linux with `make test`. Licensed under MIT.
+**English** · Yubai is a lightweight native memory monitor for macOS. It combines a draggable desktop widget, a menu bar indicator, memory usage history and per-app memory estimates. It only requests a normal quit after confirmation. Build with Apple Command Line Tools and `make run`. The portable tests also run on Linux with `make test`. Licensed under MIT.

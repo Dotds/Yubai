@@ -1,4 +1,8 @@
 // Portable tests. No macOS access or application termination.
+// The checks must execute even when the compiler defines NDEBUG in an optimized build.
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include "View.h"
 #include <assert.h>
 
@@ -19,7 +23,7 @@ static void box(Painter *p, double x, double y, double w, double h, double r, Co
     bounds(x, y, w, h);
 }
 
-static void outline(Painter *p, double x, double y, double w, double h, double r, Color c, double a) {
+static void ybOutline(Painter *p, double x, double y, double w, double h, double r, Color c, double a) {
     bounds(x, y, w, h);
 }
 

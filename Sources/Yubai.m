@@ -175,7 +175,7 @@ static void pen(NSBezierPath *b, Color c, double sw) {
     [b stroke];
 }
 
-static void outline(Painter *p, double x, double y, double w, double h, double r, Color c, double sw) {
+static void ybOutline(Painter *p, double x, double y, double w, double h, double r, Color c, double sw) {
     pen([NSBezierPath bezierPathWithRoundedRect:NSMakeRect(x, y, w, h) xRadius:r yRadius:r], c, sw);
 }
 

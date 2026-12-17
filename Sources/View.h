@@ -75,7 +75,7 @@ struct Painter {
 };
 
 static void box(Painter *, double, double, double, double, double, Color, double);
-static void outline(Painter *, double, double, double, double, double, Color, double);
+static void ybOutline(Painter *, double, double, double, double, double, Color, double);
 static void line(Painter *, double, double, double, double, double, Color);
 static void arc(Painter *, double, double, double, double, double, double, Color);
 static void trace(Painter *, Pt *, int, double, Color, double);
@@ -124,7 +124,7 @@ static void hit(Painter *p, int tag, double x, double y, double w, double h, con
     if (p->map && p->map->count < HITS)
         p->map->list[p->map->count++] = (Hit){tag, x, y, w, h, hint};
     if (tag == p->s->focus && tag != CHART)
-        outline(p, x, y, w, h, 7, blue, 1.5);
+        ybOutline(p, x, y, w, h, 7, blue, 1.5);
 }
 
 static bool hot(Painter *p, int key) {
@@ -153,14 +153,14 @@ static void alignR(Painter *p, const char *v, double x, double y, double width, 
 static void card(Painter *p, double x, double y, double w, double h, double r) {
     box(p, x, y + 1, w, h, r, 0x1C426A, .035);
     box(p, x, y, w, h, r, white, 1);
-    outline(p, x + .5, y + .5, w - 1, h - 1, r - .5, 0xE2E9F4, 1);
+    ybOutline(p, x + .5, y + .5, w - 1, h - 1, r - .5, 0xE2E9F4, 1);
 }
 
 static void glyph(Painter *p, int tag, double x, double y, Color c) {
 #define seg(X, Y, A, B) line(p, x + (X), y + (Y), x + (A), y + (B), 1.55, c)
     switch (tag) {
     case MINI:
-        outline(p, x - 8, y - 6, 16, 12, 3, c, 1.45);
+        ybOutline(p, x - 8, y - 6, 16, 12, 3, c, 1.45);
         box(p, x - .5, y - .5, 6, 4.2, 1, c, 1);
         break;
     case SETTINGS:
@@ -202,7 +202,7 @@ static void glyph(Painter *p, int tag, double x, double y, Color c) {
             box(p, x - 5, y - 1, 10, 8, 2, c, 1);
             dot(p, x, y + 2.5, 1, white);
         } else
-            outline(p, x - 4.5, y, 9, 6.5, 1.8, c, 1.3);
+            ybOutline(p, x - 4.5, y, 9, 6.5, 1.8, c, 1.3);
         break;
     }
 #undef seg
@@ -282,7 +282,7 @@ static void mini(Painter *p) {
     Memory m = s->mem;
     double w = miniW(s), h = miniH(s), y = h / 2, x = s->compact ? 20 : 28, r = s->compact ? 10 : 16;
     box(p, 0, 0, w, h, s->compact ? 19 : 18, white, .985);
-    outline(p, .5, .5, w - 1, h - 1, s->compact ? 18.5 : 17.5, 0xDEE6F3, 1);
+    ybOutline(p, .5, .5, w - 1, h - 1, s->compact ? 18.5 : 17.5, 0xDEE6F3, 1);
     Color c = m.level >= 2 ? accent(m.level) : blue;
     double sw = s->compact ? 3 : 4, rate = m.total ? (double)m.used / m.total : 0;
     arc(p, x, y, r, 0, 360, sw, 0xE6ECF8);
@@ -309,7 +309,7 @@ static void segment(Painter *p, int tag, double x, double y, double w, const cha
     if (on) {
         box(p, x, y + 1, w, 22, 6, 0x153768, .07);
         box(p, x, y, w, 22, 6, white, 1);
-        outline(p, x + .35, y + .35, w - .7, 21.3, 5.8, 0xE0E6EE, .7);
+        ybOutline(p, x + .35, y + .35, w - .7, 21.3, 5.8, 0xE0E6EE, .7);
     }
     cent(p, v, x, y + 11, w, 11.5, on ? 600 : 450, on ? ink : hot(p, tag) ? blue : sub);
     hit(p, tag, x, y, w, 22, v);
@@ -378,7 +378,7 @@ static void appsPanel(Painter *p) {
     if (hot(p, FILTER) || s->hiddenOnly)
         box(p, 274, 336, 94, 26, 8, pale, 1);
     Color fc = s->hiddenOnly ? blue : sub;
-    outline(p, 284, 343, 12, 12, 3, s->hiddenOnly ? blue : 0xC7D1DF, 1.2);
+    ybOutline(p, 284, 343, 12, 12, 3, s->hiddenOnly ? blue : 0xC7D1DF, 1.2);
     if (s->hiddenOnly) {
         box(p, 284, 343, 12, 12, 3, blue, 1);
         line(p, 287, 349, 289, 351, 1.5, white);
@@ -492,7 +492,7 @@ static void mainPanel(Painter *p) {
     Model *s = p->s;
     p->map->count = 0;
     box(p, 0, 0, WIDTH, HEIGHT, 21, canvas, 1);
-    outline(p, .5, .5, WIDTH - 1, HEIGHT - 1, 20.5, 0xDEE6EF, 1);
+    ybOutline(p, .5, .5, WIDTH - 1, HEIGHT - 1, 20.5, 0xDEE6EF, 1);
     if (s->settings) {
         action(p, SETTINGS, 30, 27, "返回", true, false);
         text(p, "偏好设置", 51, 27, 146, 16, 650, ink);
