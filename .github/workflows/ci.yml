@@ -5,6 +5,12 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: '填写新版本号（如 v1.0.1）以在 main 上准备发布草稿。留空只测试和构建。'
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -12,7 +18,7 @@ permissions:
 concurrency:
   # Do not queue a fix behind a stalled runner for an older main commit.
   # For pull requests, keep one group per PR to cancel superseded checks.
-  group: ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event.pull_request.number || github.sha }}
+  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -36,7 +42,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-26, macos-15-intel]
+        runner:
+          - "${{ github.event_name == 'workflow_dispatch' && 'macos-15' || 'macos-26' }}"
+          - macos-15-intel
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
     steps:
@@ -55,7 +63,9 @@ jobs:
 
   draft:
     name: Prepare a draft release
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: >-
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.release_tag != '')
     needs: [portable, mac]
     runs-on: macos-15-intel
     timeout-minutes: 15
@@ -67,14 +77,37 @@ jobs:
           persist-credentials: false
       - name: Check tag, sign, and test the packaged app
         env:
-          RELEASE_TAG: ${{ github.ref_name }}
-        run: make package
+          RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          make package
       - name: Attach a verified ZIP to the draft
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
           GH_REPO: ${{ github.repository }}
         run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "A release already exists for $RELEASE_TAG. Check its assets before continuing."
+            exit 1
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            # Never move an existing tag. A retry can reuse the same commit.
+            ref="repos/$GH_REPO/git/ref/tags/$RELEASE_TAG"
+            if target=$(gh api "$ref" --jq .object.sha 2>/dev/null); then
+              [[ "$target" == "$GITHUB_SHA" ]] || { echo 'Tag points elsewhere'; exit 1; }
+            else
+              gh api --method POST "repos/$GH_REPO/git/refs" \
+                -f "ref=refs/tags/$RELEASE_TAG" -f "sha=$GITHUB_SHA" --silent
+            fi
+          fi
           gh release create "$RELEASE_TAG" --verify-tag --draft \
             --title "余白 $RELEASE_TAG" --notes-file docs/release-notes.md \
             dist/*.zip dist/*.sha256
+          check=$(mktemp -d)
+          gh release download "$RELEASE_TAG" --dir "$check"
+          for file in dist/*.zip dist/*.sha256; do
+            cmp "$file" "$check/$(basename "$file")"
+          done
+          (cd "$check" && shasum -a 256 -c ./*.sha256)
