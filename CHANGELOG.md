@@ -1,6 +1,8 @@
 # 变更记录
 
-## 1.0.0 · 待发布
+## [未发布](https://github.com/Dotds/Yubai/compare/v1.0.0...main)
+
+## [1.0.0](https://github.com/Dotds/Yubai/releases/tag/v1.0.0) · 2026-12-17
 
 首个开源版本，基于最初的原生客户端整理。
 
