@@ -36,7 +36,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-15, macos-15-intel]
+        runner: [macos-26, macos-15-intel]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
     steps:
@@ -46,10 +46,9 @@ jobs:
       - name: Build, check both slices and run the native sampler
         run: make package
       - name: Keep the universal archive and SHA-256 checksum
-        if: matrix.runner == 'macos-15'
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
-          name: Yubai-universal
+          name: Yubai-universal-${{ matrix.runner }}
           path: dist/*
           if-no-files-found: error
           retention-days: 14
@@ -58,7 +57,7 @@ jobs:
     name: Prepare a draft release
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     needs: [portable, mac]
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 15
     permissions:
       contents: write

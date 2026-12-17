@@ -23,7 +23,7 @@
 
 ## 获取应用
 
-在 [Releases](https://github.com/Dotds/Yubai/releases) 页面选择带 `universal` 的 ZIP，解压后把「余白.app」拖到「应用程序」。如果还没有发布版本，可按下方步骤本地构建。安装包采用临时签名，未经 Apple 公证。仅打开你信任的文件，详见 [Apple 的应用安全说明](https://support.apple.com/zh-cn/102445)。
+在 [Releases](https://github.com/Dotds/Yubai/releases) 页面选择带 `universal` 的 ZIP，解压后把「余白.app」拖到「应用程序」。如果还没有发布版本，可以登录 GitHub，在 [Actions](https://github.com/Dotds/Yubai/actions/workflows/ci.yml) 里选择主分支通过的构建，下载任一 `Yubai-universal` 产物。解压外层后可找到应用 ZIP 及校验文件。也可按下方步骤本地构建。安装包采用临时签名，未经 Apple 公证。仅打开你信任的文件，详见 [Apple 的应用安全说明](https://support.apple.com/zh-cn/102445)。
 
 | 芯片 | 最低部署目标 |
 | --- | --- |
